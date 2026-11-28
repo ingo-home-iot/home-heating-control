@@ -81,6 +81,7 @@ class ZoneDecisionSensor(HeatingEntity, SensorEntity):
             "decision_reason": None if decision is None else decision.reason.value,
             "preheat": zone.preheat_event is not None,
             "vacation": self.controller.vacation_phase(),
+            "homeoffice": self.controller.homeoffice_window(),
             "sun_active": zone.sun_reduction > 0,
             "sun_reduction": zone.sun_applied,
             "sun_share": None

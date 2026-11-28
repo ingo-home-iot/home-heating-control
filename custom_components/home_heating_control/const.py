@@ -17,6 +17,8 @@ CONF_BED_DELAY = "bed_delay"
 CONF_NOTIFY = "notify_service"
 CONF_MANUAL = "manual_override_minutes"
 CONF_VACATION_LEAD = "vacation_lead_hours"
+CONF_HOMEOFFICE_START = "homeoffice_start"
+CONF_HOMEOFFICE_END = "homeoffice_end"
 CONF_WINDOW_ALERT = "window_open_alert"
 CONF_PREHEAT_MIN_PER_K = "preheat_minutes_per_kelvin"
 CONF_PREHEAT_MAX = "preheat_max_minutes"
@@ -67,6 +69,8 @@ DEFAULT_REACTION_TIME = 3
 DEFAULT_BED_DELAY = 10  # Minuten, bis ein Wechsel des Bett-Zustands wirkt
 DEFAULT_VACATION_LEAD = 6  # Stunden vor der Rückkehr wird wieder normal geheizt
 VACATION_GRACE_HOURS = 3  # so lange nach der Rückkehr gilt noch "jemand kommt heim"
+DEFAULT_HOMEOFFICE_START = "07:00:00"  # ab hier gilt Homeoffice (Montag bis Freitag)
+DEFAULT_HOMEOFFICE_END = "15:00:00"  # bis hier
 DEFAULT_MANUAL = 0  # Minuten; 0 = Änderungen am Thermostat werden nicht respektiert
 MANUAL_ECHO_SECONDS = (
     60  # so lange gelten Meldungen des Thermostats nach unserem Befehl als Echo

@@ -9,7 +9,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from dataclasses import dataclass, field, replace
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.const import STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN
@@ -160,6 +160,15 @@ class HeatingController:
         self.vacation = False
         self.vacation_return: datetime | None = None
         self._vacation_unsub: CALLBACK_TYPE | None = None
+        self._homeoffice_start: time = dt_util.parse_time(
+            str(data.get(const.CONF_HOMEOFFICE_START, const.DEFAULT_HOMEOFFICE_START))
+        ) or time(7, 0)
+        self._homeoffice_end: time = dt_util.parse_time(
+            str(data.get(const.CONF_HOMEOFFICE_END, const.DEFAULT_HOMEOFFICE_END))
+        ) or time(15, 0)
+        self.homeoffice = False
+        self.homeoffice_until: datetime | None = None
+        self._homeoffice_window = False  # zuletzt gemeldeter Zustand des Zeitfensters
         self.bed_occupied = False
         self._bed_timer: CALLBACK_TYPE | None = None
 
@@ -284,6 +293,8 @@ class HeatingController:
         if self.vacation_phase() == "over":
             self.vacation = False
         self._schedule_vacation()
+        self._end_homeoffice_if_over()
+        self._homeoffice_window = self.homeoffice_window()
         self.bed_occupied = self._bed_live()
         self.sun_stage_reduction = self._sun_live()
         for zone in self.zones.values():
@@ -492,6 +503,7 @@ class HeatingController:
         if self._started:
             self._account_heating(_now)
             self._update_problems()
+            self._check_homeoffice()
 
     @callback
     def _account_heating(self, now: datetime) -> None:
@@ -802,6 +814,66 @@ class HeatingController:
 
         self._vacation_unsub = async_track_point_in_utc_time(self.hass, _tick, boundary)
 
+    # --- Homeoffice -----------------------------------------------------------------------
+
+    def homeoffice_window(self, now: datetime | None = None) -> bool:
+        """Gilt Homeoffice gerade? An, Werktag (Mo-Fr), im Zeitfenster, Ende nicht erreicht."""
+        if not self.homeoffice:
+            return False
+        now = now or dt_util.utcnow()
+        until = self.homeoffice_until
+        if until is not None and now >= until:
+            return False
+        local = dt_util.as_local(now)
+        if local.weekday() >= 5:
+            return False
+        return self._homeoffice_start <= local.time() < self._homeoffice_end
+
+    @callback
+    def _end_homeoffice_if_over(self) -> bool:
+        """Homeoffice ausschalten, wenn das Ende erreicht ist. True, wenn es ausging."""
+        until = self.homeoffice_until
+        if self.homeoffice and until is not None and dt_util.utcnow() >= until:
+            self.homeoffice = False
+            _LOGGER.info("Homeoffice beendet")
+            return True
+        return False
+
+    @callback
+    def _check_homeoffice(self) -> None:
+        """Minütlich: Ende erreicht oder Zeitfenster begonnen/beendet? Dann neu rechnen."""
+        ended = self._end_homeoffice_if_over()
+        window = self.homeoffice_window()
+        if ended or window != self._homeoffice_window:
+            self._homeoffice_window = window
+            self.request_update()
+            async_dispatcher_send(self.hass, const.signal_update(self.entry.entry_id))
+
+    @callback
+    def set_homeoffice(self, value: bool, *, update: bool = True) -> None:
+        """Homeoffice ein- oder ausschalten. Ein abgelaufenes Ende wird beim Einschalten verworfen."""
+        if (
+            value
+            and self.homeoffice_until is not None
+            and dt_util.utcnow() >= self.homeoffice_until
+        ):
+            self.homeoffice_until = None
+        self.homeoffice = value
+        self._homeoffice_window = self.homeoffice_window()
+        if update:
+            self.request_update()
+            async_dispatcher_send(self.hass, const.signal_update(self.entry.entry_id))
+
+    @callback
+    def set_homeoffice_until(
+        self, value: datetime | None, *, update: bool = True
+    ) -> None:
+        """Ende setzen (None = bis zum Ausschalten)."""
+        self.homeoffice_until = None if value is None else dt_util.as_utc(value)
+        self._homeoffice_window = self.homeoffice_window()
+        if update:
+            self.request_update()
+
     @callback
     def set_zone_eco_offset(
         self, subentry_id: str, value: float, *, update: bool = True
@@ -879,7 +951,8 @@ class HeatingController:
             window_open=zone.window_open,
             bed_occupied=self.bed_occupied and zone.follow_bed,
             persons_home=persons_home,
-            schedule_on=schedule is not None and schedule.state == STATE_ON,
+            schedule_on=(schedule is not None and schedule.state == STATE_ON)
+            or self.homeoffice_window(),
             winter=self.flags[const.FLAG_WINTER],
             party=self.flags[const.FLAG_PARTY],
             party_temp=self.party_temp,
