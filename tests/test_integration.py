@@ -1179,3 +1179,181 @@ async def test_sun_attributes_when_sun_is_behind_the_house(hass: HomeAssistant) 
     assert sensor is not None
     assert sensor.attributes["sun_active"] is False
     assert sensor.attributes["sun_reduction"] == 0
+
+
+# --- Homeoffice -------------------------------------------------------------------------
+
+
+async def _homeoffice_world(
+    hass: HomeAssistant, freezer, when: str, *, persons: str = "home", **extra
+):
+    """Heizung an, Zeitplan AUS (Arbeitszeit), zur lokalen Zeit `when` (Montag 30.11.2026)."""
+    from datetime import datetime
+
+    from homeassistant.util import dt as dt_util
+
+    local = datetime.fromisoformat(when).replace(tzinfo=dt_util.DEFAULT_TIME_ZONE)
+    freezer.move_to(dt_util.as_utc(local))
+    entry, _, temps = await setup(hass, global_extra=extra or None, target=17)
+    hass.states.async_set(SCHED, "off")
+    hass.states.async_set(PERSON, persons)
+    entry.runtime_data.set_flag(const.FLAG_WINTER, True)
+    await hass.async_block_till_done()
+    return entry, temps
+
+
+async def test_homeoffice_off_by_default(hass: HomeAssistant, freezer) -> None:
+    """Ohne Homeoffice ändert sich nichts: Zeitplan aus = ECO."""
+    await _homeoffice_world(hass, freezer, "2026-11-30T09:00:00")
+    assert _decision(hass).state == "schedule_off_eco"
+    assert _decision(hass).attributes["homeoffice"] is False
+
+
+async def test_homeoffice_heats_comfort_in_window(hass: HomeAssistant, freezer) -> None:
+    """Werktag 09:00, Homeoffice an, Person da: Komfort trotz Zeitplan aus."""
+    entry, _ = await _homeoffice_world(hass, freezer, "2026-11-30T09:00:00")
+    entry.runtime_data.set_homeoffice(True)
+    await hass.async_block_till_done()
+    assert _decision(hass).state == "schedule_comfort"
+    assert _decision(hass).attributes["target_temperature"] == 20
+    assert _decision(hass).attributes["homeoffice"] is True
+
+
+async def test_homeoffice_not_outside_window(hass: HomeAssistant, freezer) -> None:
+    """16:00 liegt nach dem Fenster (07 bis 15 Uhr): weiter ECO."""
+    entry, _ = await _homeoffice_world(hass, freezer, "2026-11-30T16:00:00")
+    entry.runtime_data.set_homeoffice(True)
+    await hass.async_block_till_done()
+    assert _decision(hass).state == "schedule_off_eco"
+    assert _decision(hass).attributes["homeoffice"] is False
+
+
+async def test_homeoffice_window_end_is_exclusive(hass: HomeAssistant, freezer) -> None:
+    """Um 15:00 ist das Fenster zu, um 14:59 noch offen."""
+    entry, _ = await _homeoffice_world(hass, freezer, "2026-11-30T14:59:00")
+    entry.runtime_data.set_homeoffice(True)
+    await hass.async_block_till_done()
+    assert _decision(hass).state == "schedule_comfort"
+    await _tick(hass, freezer, 1)
+    assert _decision(hass).state == "schedule_off_eco"
+
+
+async def test_homeoffice_not_on_weekend(hass: HomeAssistant, freezer) -> None:
+    """Samstag mittags: nur der normale Zeitplan zählt."""
+    entry, _ = await _homeoffice_world(hass, freezer, "2026-11-28T09:00:00")
+    entry.runtime_data.set_homeoffice(True)
+    await hass.async_block_till_done()
+    assert _decision(hass).state == "schedule_off_eco"
+    assert _decision(hass).attributes["homeoffice"] is False
+
+
+async def test_homeoffice_starts_by_itself_with_the_clock(
+    hass: HomeAssistant, freezer
+) -> None:
+    """Kurz vor 07:00 noch ECO; nach der Wartezeit von selbst Komfort."""
+    entry, _ = await _homeoffice_world(hass, freezer, "2026-11-30T06:58:00")
+    entry.runtime_data.set_homeoffice(True)
+    await hass.async_block_till_done()
+    assert _decision(hass).state == "schedule_off_eco"
+    await _tick(hass, freezer, 3)
+    assert _decision(hass).state == "schedule_comfort"
+
+
+async def test_homeoffice_needs_someone_home(hass: HomeAssistant, freezer) -> None:
+    """Niemand zu Hause: Homeoffice heizt nichts hoch (abwesend = ECO)."""
+    entry, _ = await _homeoffice_world(
+        hass, freezer, "2026-11-30T09:00:00", persons="not_home"
+    )
+    entry.runtime_data.set_homeoffice(True)
+    await hass.async_block_till_done()
+    assert _decision(hass).state == "away_eco"
+
+
+async def test_homeoffice_custom_window_from_settings(
+    hass: HomeAssistant, freezer
+) -> None:
+    """Zeitfenster aus den Einstellungen: 10:00 bis 12:00."""
+    entry, _ = await _homeoffice_world(
+        hass,
+        freezer,
+        "2026-11-30T09:00:00",
+        **{
+            const.CONF_HOMEOFFICE_START: "10:00:00",
+            const.CONF_HOMEOFFICE_END: "12:00:00",
+        },
+    )
+    entry.runtime_data.set_homeoffice(True)
+    await hass.async_block_till_done()
+    assert _decision(hass).state == "schedule_off_eco"
+    await _tick(hass, freezer, 62)
+    assert _decision(hass).state == "schedule_comfort"
+
+
+async def test_homeoffice_ends_by_itself_at_until(hass: HomeAssistant, freezer) -> None:
+    """Nach dem eingestellten Ende geht der Schalter aus und es gilt wieder ECO."""
+    from homeassistant.util import dt as dt_util
+
+    entry, _ = await _homeoffice_world(hass, freezer, "2026-11-30T09:00:00")
+    entry.runtime_data.set_homeoffice_until(dt_util.utcnow() + timedelta(minutes=5))
+    entry.runtime_data.set_homeoffice(True)
+    await hass.async_block_till_done()
+    assert _decision(hass).state == "schedule_comfort"
+    await _tick(hass, freezer, 6)
+    switch = hass.states.get("switch.home_heating_control_home_office")
+    assert switch is not None
+    assert switch.state == "off"
+    assert _decision(hass).state == "schedule_off_eco"
+
+
+async def test_homeoffice_stale_until_is_dropped_on_turn_on(
+    hass: HomeAssistant, freezer
+) -> None:
+    """Ein Ende in der Vergangenheit verhindert das Einschalten nicht."""
+    from homeassistant.util import dt as dt_util
+
+    entry, _ = await _homeoffice_world(hass, freezer, "2026-11-30T09:00:00")
+    entry.runtime_data.set_homeoffice_until(dt_util.utcnow() - timedelta(days=1))
+    entry.runtime_data.set_homeoffice(True)
+    await hass.async_block_till_done()
+    assert entry.runtime_data.homeoffice is True
+    assert entry.runtime_data.homeoffice_until is None
+    assert _decision(hass).state == "schedule_comfort"
+
+
+async def test_homeoffice_does_not_override_bed_or_window(
+    hass: HomeAssistant, freezer
+) -> None:
+    """Fenster offen schaltet auch im Homeoffice-Fenster aus."""
+    entry, _ = await _homeoffice_world(hass, freezer, "2026-11-30T09:00:00")
+    entry.runtime_data.set_homeoffice(True)
+    await hass.async_block_till_done()
+    hass.states.async_set(WINDOW, "on")
+    await hass.async_block_till_done()
+    assert _decision(hass).state == "window_open"
+
+
+async def test_homeoffice_entities_set_controller(hass: HomeAssistant, freezer) -> None:
+    entry, _ = await _homeoffice_world(hass, freezer, "2026-11-30T09:00:00")
+    await hass.services.async_call(
+        "switch",
+        "turn_on",
+        {"entity_id": "switch.home_heating_control_home_office"},
+        blocking=True,
+    )
+    await hass.services.async_call(
+        "datetime",
+        "set_value",
+        {
+            "entity_id": "datetime.home_heating_control_home_office_until",
+            "datetime": "2099-01-01 12:00:00",
+        },
+        blocking=True,
+    )
+    await hass.async_block_till_done()
+    assert entry.runtime_data.homeoffice is True
+    assert entry.runtime_data.homeoffice_until is not None
+    assert entry.runtime_data.homeoffice_until.year == 2099
+    assert _decision(hass).state == "schedule_comfort"
+    switch = hass.states.get("switch.home_heating_control_home_office")
+    assert switch is not None
+    assert switch.attributes["window_active"] is True

@@ -25,7 +25,9 @@
           "sun_share_low": "Sonne: ab hier halbe Absenkung",
           "sun_share_high": "Sonne: ab hier volle Absenkung",
           "sun_max_reduction": "Sonne: größte Absenkung",
-          "sun_delay_minutes": "Sonne: Wartezeit"
+          "sun_delay_minutes": "Sonne: Wartezeit",
+          "homeoffice_start": "Homeoffice: von",
+          "homeoffice_end": "Homeoffice: bis"
         },
         "data_description": {
           "base_temp_entity": "Sensor oder Zahl mit der Ziel-Raumtemperatur, z. B. aus der Heizkurve. Raum-Abweichungen werden darauf gerechnet.",
@@ -48,7 +50,9 @@
           "sun_share_low": "Anteil der Klarhimmel-Helligkeit in Prozent, ab dem die Sonne scheint. Es gilt die halbe größte Absenkung (auf 0,5 °C abgerundet). Bedeckt liegt meist bei 20 bis 40 %.",
           "sun_share_high": "Anteil der Klarhimmel-Helligkeit in Prozent, ab dem die Sonne kräftig scheint. Es gilt die volle größte Absenkung. Muss mindestens so hoch sein wie der untere Wert.",
           "sun_max_reduction": "So viel wird die Komfort-Solltemperatur bei kräftiger Sonne gesenkt (0 = aus). Das Thermostat bekommt Werte in 0,5-°C-Schritten.",
-          "sun_delay_minutes": "Minuten, die eine neue Sonnenstufe anhalten muss, bevor sie gilt (verhindert Hin und Her bei vorbeiziehenden Wolken)."
+          "sun_delay_minutes": "Minuten, die eine neue Sonnenstufe anhalten muss, bevor sie gilt (verhindert Hin und Her bei vorbeiziehenden Wolken).",
+          "homeoffice_start": "Beginn der Uhrzeiten, in denen bei eingeschaltetem Homeoffice (Montag bis Freitag) die Komforttemperatur gilt, wenn jemand zu Hause ist.",
+          "homeoffice_end": "Ende dieser Uhrzeiten. Muss nach dem Beginn liegen. Am Wochenende gilt weiter nur der normale Zeitplan."
         }
       },
       "reconfigure": {
@@ -74,7 +78,9 @@
           "sun_share_low": "Sonne: ab hier halbe Absenkung",
           "sun_share_high": "Sonne: ab hier volle Absenkung",
           "sun_max_reduction": "Sonne: größte Absenkung",
-          "sun_delay_minutes": "Sonne: Wartezeit"
+          "sun_delay_minutes": "Sonne: Wartezeit",
+          "homeoffice_start": "Homeoffice: von",
+          "homeoffice_end": "Homeoffice: bis"
         },
         "data_description": {
           "base_temp_entity": "Sensor oder Zahl mit der Ziel-Raumtemperatur, z. B. aus der Heizkurve. Raum-Abweichungen werden darauf gerechnet.",
@@ -97,7 +103,9 @@
           "sun_share_low": "Anteil der Klarhimmel-Helligkeit in Prozent, ab dem die Sonne scheint. Es gilt die halbe größte Absenkung (auf 0,5 °C abgerundet). Bedeckt liegt meist bei 20 bis 40 %.",
           "sun_share_high": "Anteil der Klarhimmel-Helligkeit in Prozent, ab dem die Sonne kräftig scheint. Es gilt die volle größte Absenkung. Muss mindestens so hoch sein wie der untere Wert.",
           "sun_max_reduction": "So viel wird die Komfort-Solltemperatur bei kräftiger Sonne gesenkt (0 = aus). Das Thermostat bekommt Werte in 0,5-°C-Schritten.",
-          "sun_delay_minutes": "Minuten, die eine neue Sonnenstufe anhalten muss, bevor sie gilt (verhindert Hin und Her bei vorbeiziehenden Wolken)."
+          "sun_delay_minutes": "Minuten, die eine neue Sonnenstufe anhalten muss, bevor sie gilt (verhindert Hin und Her bei vorbeiziehenden Wolken).",
+          "homeoffice_start": "Beginn der Uhrzeiten, in denen bei eingeschaltetem Homeoffice (Montag bis Freitag) die Komforttemperatur gilt, wenn jemand zu Hause ist.",
+          "homeoffice_end": "Ende dieser Uhrzeiten. Muss nach dem Beginn liegen. Am Wochenende gilt weiter nur der normale Zeitplan."
         }
       },
       "areas": {
@@ -114,7 +122,8 @@
     },
     "error": {
       "notify_not_found": "Diesen notify-Dienst gibt es nicht. Der Name steht unter Entwicklerwerkzeuge → Aktionen, z. B. notify.mobile_app_mein_handy.",
-      "sun_thresholds": "Der obere Wert muss mindestens so hoch sein wie der untere."
+      "sun_thresholds": "Der obere Wert muss mindestens so hoch sein wie der untere.",
+      "homeoffice_window": "Das Ende muss nach dem Beginn liegen."
     }
   },
   "config_subentries": {
@@ -231,6 +240,9 @@
       },
       "vacation": {
         "name": "Urlaub"
+      },
+      "homeoffice": {
+        "name": "Homeoffice"
       }
     },
     "number": {
@@ -258,6 +270,9 @@
     "datetime": {
       "vacation_return": {
         "name": "Rückkehr"
+      },
+      "homeoffice_until": {
+        "name": "Homeoffice bis"
       }
     }
   },

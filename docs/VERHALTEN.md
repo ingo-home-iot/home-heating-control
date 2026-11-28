@@ -53,6 +53,7 @@ Basis-Solltemperatur, Komfort-Offset, Eco-Offset, Fensterkontakt (optional), Fen
 Bett-Sensor (optional, mit „Folgt dem Bett" je Zone),
 Personen zu Hause (Anzahl), Zeitplan (an/aus), Außentemperatur, Frostgrenze,
 Option „bei Abwesenheit mit Eco heizen" (Standard: ja).
+Global zusätzlich: Homeoffice (Schalter, „bis", Zeitfenster; siehe unten).
 
 ## Entscheidung Modus (heat / off)
 
@@ -164,6 +165,31 @@ Urlaub von selbst (Schalter geht aus), danach zählen wieder die echten Personen
 Rückkehr-Zeitpunkt dauert der Urlaub, bis du den Schalter ausschaltest. Das Attribut `vacation`
 des Entscheidungssensors zeigt `off`, `away`, `returning` oder `over`. Der Zustand überlebt
 einen Neustart.
+
+## Homeoffice (optional, ab 0.5.0)
+
+Tagsüber zu Hause, aber der Zeitplan ist „aus": ohne Homeoffice heizt die Zone ECO
+(`schedule_off_eco`). Am Hauptgerät gibt es den Schalter **Homeoffice** und das Feld
+**Homeoffice bis** (Datum und Uhrzeit; leer = bis zum Ausschalten).
+
+Eingänge: Schalter, „bis" und zwei Uhrzeiten in den allgemeinen Einstellungen
+(`homeoffice_start`, Standard 07:00, und `homeoffice_end`, Standard 15:00; das Ende muss
+nach dem Beginn liegen, sonst Fehler `homeoffice_window`).
+
+Regel: Das **Homeoffice-Fenster** gilt, wenn Homeoffice an ist, „bis" nicht erreicht ist,
+der Tag Montag bis Freitag ist und die Uhrzeit (lokal) mindestens dem Beginn und unter dem
+Ende liegt. Im Fenster zählt der Zeitplan als „an", zusammen mit dem echten Zeitplan
+(ODER). Alles Weitere bleibt unverändert: Komfort nur, wenn jemand zu Hause ist; Fenster
+offen, Frostschutz, ECO, Urlaub und ein belegtes Bett (bei „Folgt dem Bett") wirken wie
+beim Zeitplan; die Sonnen-Absenkung greift ebenfalls (Grund `schedule_comfort`). Eine
+eigene Temperatur gibt es nicht, es gilt die Komforttemperatur der Zone.
+
+Zeitpunkte: Beginn und Ende des Fensters sowie das Ende „bis" werden jede Minute geprüft
+(derselbe Takt wie die Problemprüfung). Ist „bis" erreicht, geht der Schalter aus. Ein
+„bis" in der Vergangenheit wird beim Einschalten verworfen. Vorheizen richtet sich nur nach
+dem echten Zeitplan (`next_event`), nicht nach dem Homeoffice-Beginn. Der Zustand
+(Schalter und „bis") überlebt einen Neustart. Attribute: am Entscheidungssensor
+`homeoffice` (Fenster gilt gerade), am Schalter `window_active`.
 
 ## Handverstellung am Thermostat (optional, ab 0.2.0)
 

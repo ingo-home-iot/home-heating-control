@@ -18,6 +18,7 @@ from homeassistant.config_entries import (
 )
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import selector
+from homeassistant.util import dt as dt_util
 
 from .const import (
     CONF_AREA_ID,
@@ -31,6 +32,8 @@ from .const import (
     CONF_ECO_RELATIVE,
     CONF_FOLLOW_BED,
     CONF_FROST_THRESHOLD,
+    CONF_HOMEOFFICE_END,
+    CONF_HOMEOFFICE_START,
     CONF_MANUAL,
     CONF_NOTIFY,
     CONF_OUTDOOR_TEMP,
@@ -55,6 +58,8 @@ from .const import (
     DEFAULT_BED_DELAY,
     DEFAULT_ECO_OFFSET,
     DEFAULT_FROST_THRESHOLD,
+    DEFAULT_HOMEOFFICE_END,
+    DEFAULT_HOMEOFFICE_START,
     DEFAULT_MANUAL,
     DEFAULT_PREHEAT_MAX,
     DEFAULT_PREHEAT_MIN_PER_K,
@@ -112,6 +117,14 @@ def _global_errors(hass: HomeAssistant, user_input: dict[str, Any]) -> dict[str,
         user_input.get(CONF_SUN_LOW, DEFAULT_SUN_LOW)
     ):
         errors[CONF_SUN_HIGH] = "sun_thresholds"
+    start = dt_util.parse_time(
+        str(user_input.get(CONF_HOMEOFFICE_START, DEFAULT_HOMEOFFICE_START))
+    )
+    end = dt_util.parse_time(
+        str(user_input.get(CONF_HOMEOFFICE_END, DEFAULT_HOMEOFFICE_END))
+    )
+    if start is not None and end is not None and end <= start:
+        errors[CONF_HOMEOFFICE_END] = "homeoffice_window"
     return errors
 
 
@@ -223,6 +236,14 @@ def _global_schema(defaults: dict[str, Any]) -> vol.Schema:
                     unit_of_measurement="h",
                 )
             ),
+            vol.Required(
+                CONF_HOMEOFFICE_START,
+                default=defaults.get(CONF_HOMEOFFICE_START, DEFAULT_HOMEOFFICE_START),
+            ): selector.TimeSelector(),
+            vol.Required(
+                CONF_HOMEOFFICE_END,
+                default=defaults.get(CONF_HOMEOFFICE_END, DEFAULT_HOMEOFFICE_END),
+            ): selector.TimeSelector(),
             vol.Required(
                 CONF_MANUAL, default=defaults.get(CONF_MANUAL, DEFAULT_MANUAL)
             ): selector.NumberSelector(

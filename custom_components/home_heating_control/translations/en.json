@@ -25,7 +25,9 @@
           "sun_share_low": "Sun: half reduction from",
           "sun_share_high": "Sun: full reduction from",
           "sun_max_reduction": "Sun: maximum reduction",
-          "sun_delay_minutes": "Sun: delay"
+          "sun_delay_minutes": "Sun: delay",
+          "homeoffice_start": "Home office: from",
+          "homeoffice_end": "Home office: until"
         },
         "data_description": {
           "base_temp_entity": "Sensor or number with the target room temperature, e.g. from a heating curve. Room offsets are added to it.",
@@ -48,7 +50,9 @@
           "sun_share_low": "Share of the clear-sky brightness in percent from which the sun counts as shining. Half the maximum reduction applies (rounded down to 0.5 °C). Overcast is usually 20 to 40 %.",
           "sun_share_high": "Share of the clear-sky brightness in percent from which the sun counts as strong. The full maximum reduction applies. Must be at least the lower value.",
           "sun_max_reduction": "How much the comfort setpoint is lowered in strong sun (0 = off). The thermostat receives values in 0.5 °C steps.",
-          "sun_delay_minutes": "Minutes a new sun level must hold before it applies (avoids flip-flopping with passing clouds)."
+          "sun_delay_minutes": "Minutes a new sun level must hold before it applies (avoids flip-flopping with passing clouds).",
+          "homeoffice_start": "Start of the hours (Monday to Friday) in which comfort temperature applies while home office is on and someone is home.",
+          "homeoffice_end": "End of these hours. Must be after the start. On weekends only the normal schedule applies."
         }
       },
       "reconfigure": {
@@ -74,7 +78,9 @@
           "sun_share_low": "Sun: half reduction from",
           "sun_share_high": "Sun: full reduction from",
           "sun_max_reduction": "Sun: maximum reduction",
-          "sun_delay_minutes": "Sun: delay"
+          "sun_delay_minutes": "Sun: delay",
+          "homeoffice_start": "Home office: from",
+          "homeoffice_end": "Home office: until"
         },
         "data_description": {
           "base_temp_entity": "Sensor or number with the target room temperature, e.g. from a heating curve. Room offsets are added to it.",
@@ -97,7 +103,9 @@
           "sun_share_low": "Share of the clear-sky brightness in percent from which the sun counts as shining. Half the maximum reduction applies (rounded down to 0.5 °C). Overcast is usually 20 to 40 %.",
           "sun_share_high": "Share of the clear-sky brightness in percent from which the sun counts as strong. The full maximum reduction applies. Must be at least the lower value.",
           "sun_max_reduction": "How much the comfort setpoint is lowered in strong sun (0 = off). The thermostat receives values in 0.5 °C steps.",
-          "sun_delay_minutes": "Minutes a new sun level must hold before it applies (avoids flip-flopping with passing clouds)."
+          "sun_delay_minutes": "Minutes a new sun level must hold before it applies (avoids flip-flopping with passing clouds).",
+          "homeoffice_start": "Start of the hours (Monday to Friday) in which comfort temperature applies while home office is on and someone is home.",
+          "homeoffice_end": "End of these hours. Must be after the start. On weekends only the normal schedule applies."
         }
       },
       "areas": {
@@ -114,7 +122,8 @@
     },
     "error": {
       "notify_not_found": "This notify service does not exist. Find the name under Developer tools → Actions, e.g. notify.mobile_app_my_phone.",
-      "sun_thresholds": "The upper value must be at least as high as the lower one."
+      "sun_thresholds": "The upper value must be at least as high as the lower one.",
+      "homeoffice_window": "The end must be after the start."
     }
   },
   "config_subentries": {
@@ -231,6 +240,9 @@
       },
       "vacation": {
         "name": "Vacation"
+      },
+      "homeoffice": {
+        "name": "Home office"
       }
     },
     "number": {
@@ -258,6 +270,9 @@
     "datetime": {
       "vacation_return": {
         "name": "Return"
+      },
+      "homeoffice_until": {
+        "name": "Home office until"
       }
     }
   },

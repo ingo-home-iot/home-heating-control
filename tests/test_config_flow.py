@@ -285,3 +285,31 @@ async def test_zone_sun_directions_are_saved(hass: HomeAssistant) -> None:
     await hass.async_block_till_done()
     sub = next(iter(entry.subentries.values()))
     assert sub.data[const.CONF_SUN_DIRECTIONS] == ["se"]
+
+
+async def test_homeoffice_window_must_be_ordered(hass: HomeAssistant) -> None:
+    """Ende vor dem Beginn wird abgelehnt."""
+    result = await hass.config_entries.flow.async_init(
+        const.DOMAIN, context={"source": SOURCE_USER}
+    )
+    bad = {
+        **GLOBAL_INPUT,
+        const.CONF_HOMEOFFICE_START: "15:00:00",
+        const.CONF_HOMEOFFICE_END: "07:00:00",
+    }
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], bad)
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {const.CONF_HOMEOFFICE_END: "homeoffice_window"}
+
+
+async def test_homeoffice_window_defaults_are_saved(hass: HomeAssistant) -> None:
+    """Ohne Angabe gilt 07:00 bis 15:00."""
+    result = await hass.config_entries.flow.async_init(
+        const.DOMAIN, context={"source": SOURCE_USER}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], GLOBAL_INPUT
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"][const.CONF_HOMEOFFICE_START] == "07:00:00"
+    assert result["data"][const.CONF_HOMEOFFICE_END] == "15:00:00"

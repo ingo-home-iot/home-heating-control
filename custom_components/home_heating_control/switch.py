@@ -27,7 +27,13 @@ async def async_setup_entry(
     async_add_entities(
         FlagSwitch(controller, flag) for flag in FLAGS if flag != FLAG_PARTY
     )
-    async_add_entities([PartySwitch(controller), VacationSwitch(controller)])
+    async_add_entities(
+        [
+            PartySwitch(controller),
+            VacationSwitch(controller),
+            HomeofficeSwitch(controller),
+        ]
+    )
     for subentry_id in controller.zones:
         async_add_entities(
             [
@@ -158,6 +164,44 @@ class VacationSwitch(HeatingEntity, SwitchEntity, RestoreEntity):
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Urlaub beenden."""
         self.controller.set_vacation(False)
+        self.async_write_ha_state()
+
+
+class HomeofficeSwitch(HeatingEntity, SwitchEntity, RestoreEntity):
+    """Homeoffice: werktags im Zeitfenster gilt der Zeitplan als „an“ (Komfort)."""
+
+    _attr_translation_key = "homeoffice"
+
+    def __init__(self, controller: HeatingController) -> None:
+        super().__init__(controller)
+        self._attr_unique_id = f"{controller.entry.entry_id}_homeoffice"
+        self._attr_device_info = global_device(controller)
+
+    @property
+    def is_on(self) -> bool:
+        """Zustand kommt vom Controller (er beendet Homeoffice auch von selbst)."""
+        return self.controller.homeoffice
+
+    @property
+    def extra_state_attributes(self) -> dict[str, bool]:
+        """Ob das Zeitfenster gerade gilt (Werktag, innerhalb der Zeiten)."""
+        return {"window_active": self.controller.homeoffice_window()}
+
+    async def async_added_to_hass(self) -> None:
+        """Letzten Zustand wiederherstellen (ohne sofortige Neuberechnung)."""
+        await super().async_added_to_hass()
+        last = await self.async_get_last_state()
+        if last is not None and last.state == STATE_ON:
+            self.controller.set_homeoffice(True, update=False)
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """Homeoffice starten."""
+        self.controller.set_homeoffice(True)
+        self.async_write_ha_state()
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        """Homeoffice beenden."""
+        self.controller.set_homeoffice(False)
         self.async_write_ha_state()
 
 
