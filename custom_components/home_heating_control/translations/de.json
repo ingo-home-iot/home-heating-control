@@ -274,6 +274,14 @@
       "homeoffice_until": {
         "name": "Homeoffice bis"
       }
+    },
+    "time": {
+      "homeoffice_start": {
+        "name": "Homeoffice von"
+      },
+      "homeoffice_end": {
+        "name": "Homeoffice bis (Uhrzeit)"
+      }
     }
   },
   "selector": {
@@ -288,6 +296,11 @@
         "w": "West",
         "nw": "Nordwest"
       }
+    }
+  },
+  "exceptions": {
+    "homeoffice_window": {
+      "message": "Das Ende des Homeoffice-Zeitfensters muss nach dem Beginn liegen."
     }
   }
 }

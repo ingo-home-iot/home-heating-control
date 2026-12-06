@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING, Any
 
 from homeassistant.const import STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, State, callback
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import (
     EventStateChangedData,
@@ -859,6 +859,40 @@ class HeatingController:
         ):
             self.homeoffice_until = None
         self.homeoffice = value
+        self._homeoffice_window = self.homeoffice_window()
+        if update:
+            self.request_update()
+            async_dispatcher_send(self.hass, const.signal_update(self.entry.entry_id))
+
+    @property
+    def homeoffice_start(self) -> time:
+        """Beginn des Homeoffice-Zeitfensters."""
+        return self._homeoffice_start
+
+    @property
+    def homeoffice_end(self) -> time:
+        """Ende des Homeoffice-Zeitfensters (exklusiv)."""
+        return self._homeoffice_end
+
+    @callback
+    def set_homeoffice_window(
+        self,
+        start: time | None = None,
+        end: time | None = None,
+        *,
+        update: bool = True,
+        validate: bool = True,
+    ) -> None:
+        """Zeitfenster ändern. Ende muss nach dem Beginn liegen (beim Wiederherstellen nicht geprüft)."""
+        new_start = self._homeoffice_start if start is None else start
+        new_end = self._homeoffice_end if end is None else end
+        if validate and new_end <= new_start:
+            raise ServiceValidationError(
+                translation_domain=const.DOMAIN,
+                translation_key="homeoffice_window",
+            )
+        self._homeoffice_start = new_start
+        self._homeoffice_end = new_end
         self._homeoffice_window = self.homeoffice_window()
         if update:
             self.request_update()
