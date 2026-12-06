@@ -172,9 +172,12 @@ Tagsüber zu Hause, aber der Zeitplan ist „aus": ohne Homeoffice heizt die Zon
 (`schedule_off_eco`). Am Hauptgerät gibt es den Schalter **Homeoffice** und das Feld
 **Homeoffice bis** (Datum und Uhrzeit; leer = bis zum Ausschalten).
 
-Eingänge: Schalter, „bis" und zwei Uhrzeiten in den allgemeinen Einstellungen
-(`homeoffice_start`, Standard 07:00, und `homeoffice_end`, Standard 15:00; das Ende muss
-nach dem Beginn liegen, sonst Fehler `homeoffice_window`).
+Eingänge: Schalter, „bis" und zwei Uhrzeiten. Die Uhrzeiten sind ab 0.6.0 Zeit-Entitäten am
+Hauptgerät (**Homeoffice von** und **Homeoffice bis (Uhrzeit)**), merken sich ihren Wert
+über Neustarts und starten mit den Werten aus den allgemeinen Einstellungen
+(`homeoffice_start`, Standard 07:00, und `homeoffice_end`, Standard 15:00). Die
+Einstellungen sind nur der Startwert; danach zählt die Entität. Das Ende muss nach dem
+Beginn liegen, sonst wird die Eingabe abgelehnt (`homeoffice_window`).
 
 Regel: Das **Homeoffice-Fenster** gilt, wenn Homeoffice an ist, „bis" nicht erreicht ist,
 der Tag Montag bis Freitag ist und die Uhrzeit (lokal) mindestens dem Beginn und unter dem

@@ -274,6 +274,14 @@
       "homeoffice_until": {
         "name": "Home office until"
       }
+    },
+    "time": {
+      "homeoffice_start": {
+        "name": "Home office from"
+      },
+      "homeoffice_end": {
+        "name": "Home office until (time)"
+      }
     }
   },
   "selector": {
@@ -288,6 +296,11 @@
         "w": "West",
         "nw": "Northwest"
       }
+    }
+  },
+  "exceptions": {
+    "homeoffice_window": {
+      "message": "The end of the home office window must be after its start."
     }
   }
 }
