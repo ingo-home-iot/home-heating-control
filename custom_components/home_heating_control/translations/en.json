@@ -253,10 +253,10 @@
         "name": "Minimum temperature of switched-off zones (frost)"
       },
       "party_hours": {
-        "name": "Party duration"
+        "name": "Party – duration"
       },
       "party_temp": {
-        "name": "Party temperature"
+        "name": "Party – temperature"
       },
       "zone_eco_offset": {
         "name": "ECO reduction"
@@ -269,18 +269,18 @@
     },
     "datetime": {
       "vacation_return": {
-        "name": "Return"
+        "name": "Vacation – return"
       },
       "homeoffice_until": {
-        "name": "Home office until"
+        "name": "Home office – end (date)"
       }
     },
     "time": {
       "homeoffice_start": {
-        "name": "Home office from"
+        "name": "Home office – start (time)"
       },
       "homeoffice_end": {
-        "name": "Home office until (time)"
+        "name": "Home office – end (time)"
       }
     }
   },

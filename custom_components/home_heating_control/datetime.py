@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 
 from homeassistant.components.datetime import DateTimeEntity
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
@@ -28,6 +29,8 @@ async def async_setup_entry(
 
 class VacationReturn(HeatingEntity, DateTimeEntity, RestoreEntity):
     """Wann kommt ihr aus dem Urlaub zurück? Leer = Urlaub bis zum Ausschalten."""
+
+    _attr_entity_category = EntityCategory.CONFIG
 
     _attr_translation_key = "vacation_return"
 
@@ -59,6 +62,8 @@ class VacationReturn(HeatingEntity, DateTimeEntity, RestoreEntity):
 
 class HomeofficeUntil(HeatingEntity, DateTimeEntity, RestoreEntity):
     """Bis wann gilt Homeoffice? Leer = bis zum Ausschalten."""
+
+    _attr_entity_category = EntityCategory.CONFIG
 
     _attr_translation_key = "homeoffice_until"
 

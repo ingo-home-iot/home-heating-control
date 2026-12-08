@@ -8,7 +8,7 @@ from homeassistant.components.number import (
     NumberMode,
     RestoreNumber,
 )
-from homeassistant.const import UnitOfTemperature, UnitOfTime
+from homeassistant.const import EntityCategory, UnitOfTemperature, UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
@@ -42,6 +42,8 @@ async def async_setup_entry(
 class CorrectionNumber(HeatingEntity, RestoreNumber):
     """Wird zur Basis-Solltemperatur addiert (alle Zonen)."""
 
+    _attr_entity_category = EntityCategory.CONFIG
+
     _attr_translation_key = "correction"
     _attr_device_class = NumberDeviceClass.TEMPERATURE
     _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
@@ -73,6 +75,8 @@ class CorrectionNumber(HeatingEntity, RestoreNumber):
 
 class DisabledMinTempNumber(HeatingEntity, RestoreNumber):
     """Mindesttemperatur für ausgeschaltete Zonen bei Frost. 0 = Zonen bleiben ganz aus."""
+
+    _attr_entity_category = EntityCategory.CONFIG
 
     _attr_translation_key = "disabled_min_temp"
     _attr_device_class = NumberDeviceClass.TEMPERATURE
@@ -108,6 +112,8 @@ class DisabledMinTempNumber(HeatingEntity, RestoreNumber):
 class PartyHoursNumber(HeatingEntity, RestoreNumber):
     """Dauer einer Party in Stunden. 0 = die Party endet nicht von selbst."""
 
+    _attr_entity_category = EntityCategory.CONFIG
+
     _attr_translation_key = "party_hours"
     _attr_native_unit_of_measurement = UnitOfTime.HOURS
     _attr_native_min_value = 0
@@ -138,6 +144,8 @@ class PartyHoursNumber(HeatingEntity, RestoreNumber):
 
 class PartyTempNumber(HeatingEntity, RestoreNumber):
     """Zieltemperatur während der Party in allen Zonen. 0 = Komforttemperatur der Zone."""
+
+    _attr_entity_category = EntityCategory.CONFIG
 
     _attr_translation_key = "party_temp"
     _attr_device_class = NumberDeviceClass.TEMPERATURE

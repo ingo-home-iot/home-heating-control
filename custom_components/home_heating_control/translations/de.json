@@ -253,10 +253,10 @@
         "name": "Mindesttemperatur ausgeschaltete Zonen (Frost)"
       },
       "party_hours": {
-        "name": "Party-Dauer"
+        "name": "Party – Dauer"
       },
       "party_temp": {
-        "name": "Party-Temperatur"
+        "name": "Party – Temperatur"
       },
       "zone_eco_offset": {
         "name": "ECO-Absenkung"
@@ -269,18 +269,18 @@
     },
     "datetime": {
       "vacation_return": {
-        "name": "Rückkehr"
+        "name": "Urlaub – Rückkehr"
       },
       "homeoffice_until": {
-        "name": "Homeoffice bis"
+        "name": "Homeoffice – Ende (Datum)"
       }
     },
     "time": {
       "homeoffice_start": {
-        "name": "Homeoffice von"
+        "name": "Homeoffice – Beginn (Uhrzeit)"
       },
       "homeoffice_end": {
-        "name": "Homeoffice bis (Uhrzeit)"
+        "name": "Homeoffice – Ende (Uhrzeit)"
       }
     }
   },
