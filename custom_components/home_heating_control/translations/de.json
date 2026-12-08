@@ -272,15 +272,15 @@
         "name": "Urlaub – Rückkehr"
       },
       "homeoffice_until": {
-        "name": "Homeoffice – Ende (Datum)"
+        "name": "Homeoffice – Ende-Datum"
       }
     },
     "time": {
       "homeoffice_start": {
-        "name": "Homeoffice – Beginn (Uhrzeit)"
+        "name": "Homeoffice – Beginn"
       },
       "homeoffice_end": {
-        "name": "Homeoffice – Ende (Uhrzeit)"
+        "name": "Homeoffice – Ende"
       }
     }
   },

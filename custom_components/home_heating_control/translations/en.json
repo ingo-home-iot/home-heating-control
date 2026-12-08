@@ -272,15 +272,15 @@
         "name": "Vacation – return"
       },
       "homeoffice_until": {
-        "name": "Home office – end (date)"
+        "name": "Home office – end date"
       }
     },
     "time": {
       "homeoffice_start": {
-        "name": "Home office – start (time)"
+        "name": "Home office – start"
       },
       "homeoffice_end": {
-        "name": "Home office – end (time)"
+        "name": "Home office – end"
       }
     }
   },

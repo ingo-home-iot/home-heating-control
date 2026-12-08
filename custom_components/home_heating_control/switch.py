@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from homeassistant.components.switch import SwitchEntity
-from homeassistant.const import STATE_ON
+from homeassistant.const import STATE_ON, EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
@@ -94,6 +94,8 @@ class FlagSwitch(_RestoringSwitch):
 class PartySwitch(HeatingEntity, SwitchEntity, RestoreEntity):
     """Party: heizt für die eingestellte Dauer, danach schaltet sie sich selbst aus."""
 
+    _attr_entity_category = EntityCategory.CONFIG
+
     _attr_translation_key = FLAG_PARTY
 
     def __init__(self, controller: HeatingController) -> None:
@@ -137,6 +139,8 @@ class PartySwitch(HeatingEntity, SwitchEntity, RestoreEntity):
 class VacationSwitch(HeatingEntity, SwitchEntity, RestoreEntity):
     """Urlaub: niemand ist da, bis kurz vor dem eingestellten Rückkehr-Zeitpunkt."""
 
+    _attr_entity_category = EntityCategory.CONFIG
+
     _attr_translation_key = "vacation"
 
     def __init__(self, controller: HeatingController) -> None:
@@ -169,6 +173,8 @@ class VacationSwitch(HeatingEntity, SwitchEntity, RestoreEntity):
 
 class HomeofficeSwitch(HeatingEntity, SwitchEntity, RestoreEntity):
     """Homeoffice: werktags im Zeitfenster gilt der Zeitplan als „an“ (Komfort)."""
+
+    _attr_entity_category = EntityCategory.CONFIG
 
     _attr_translation_key = "homeoffice"
 
