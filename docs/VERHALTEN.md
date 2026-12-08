@@ -170,10 +170,10 @@ einen Neustart.
 
 Tagsüber zu Hause, aber der Zeitplan ist „aus": ohne Homeoffice heizt die Zone ECO
 (`schedule_off_eco`). Am Hauptgerät gibt es den Schalter **Homeoffice** und das Feld
-**Homeoffice – Ende (Datum)** (Datum und Uhrzeit; leer = bis zum Ausschalten).
+**Homeoffice – Ende-Datum** (Datum und Uhrzeit; leer = bis zum Ausschalten).
 
 Eingänge: Schalter, „bis" und zwei Uhrzeiten. Die Uhrzeiten sind ab 0.6.0 Zeit-Entitäten am
-Hauptgerät (**Homeoffice – Beginn (Uhrzeit)** und **Homeoffice – Ende (Uhrzeit)**), merken sich ihren Wert
+Hauptgerät (**Homeoffice – Beginn** und **Homeoffice – Ende**), merken sich ihren Wert
 über Neustarts und starten mit den Werten aus den allgemeinen Einstellungen
 (`homeoffice_start`, Standard 07:00, und `homeoffice_end`, Standard 15:00). Die
 Einstellungen sind nur der Startwert; danach zählt die Entität. Das Ende muss nach dem
