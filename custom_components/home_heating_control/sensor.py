@@ -70,6 +70,7 @@ class ZoneDecisionSensor(HeatingEntity, SensorEntity):
         zone = self.controller.zones[self._subentry_id]
         decision = zone.decision
         return {
+            "thermostats": list(zone.thermostats),
             "hvac_mode": None if decision is None else decision.mode.value,
             "target_temperature": None if decision is None else decision.temperature,
             "comfort_temperature": zone.comfort_temp,
