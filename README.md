@@ -91,3 +91,7 @@ venv/bin/ruff check . && venv/bin/ruff format .
 ## Lizenz
 
 MIT, siehe [LICENSE](LICENSE).
+
+### Attribute des Entscheidungssensors (ab 0.7.0)
+
+Der Entscheidungssensor jeder Zone nennt im Attribut `thermostats` die Thermostate der Zone. Die Dashboard-Karte nutzt das, um die Thermostate selbst zu finden.

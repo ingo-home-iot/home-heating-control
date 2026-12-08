@@ -1416,3 +1416,11 @@ async def test_homeoffice_window_rejects_end_before_start(
         hass.states.get("time.home_heating_control_home_office_until_time").state
         == "15:00:00"
     )
+
+
+async def test_decision_sensor_lists_thermostats(hass: HomeAssistant) -> None:
+    """Der Entscheidungssensor nennt die Thermostate der Zone (für die Dashboard-Karte)."""
+    _entry, _temps = await _manual_world(hass)
+    sensor = hass.states.get("sensor.bad_decision")
+    assert sensor is not None
+    assert sensor.attributes["thermostats"] == [TRV]
