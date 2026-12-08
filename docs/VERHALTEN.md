@@ -166,6 +166,9 @@ Rückkehr-Zeitpunkt dauert der Urlaub, bis du den Schalter ausschaltest. Das Att
 des Entscheidungssensors zeigt `off`, `away`, `returning` oder `over`. Der Zustand überlebt
 einen Neustart.
 
+
+**Aufräumen der Datumsfelder (ab 0.7.3):** Endet Urlaub oder Homeoffice durch Zeitablauf, werden **Urlaub – Rückkehr** bzw. **Homeoffice – Ende-Datum** automatisch geleert. Ein Zeitpunkt, der beim Einschalten schon in der Vergangenheit liegt, wird verworfen (der Modus läuft dann bis zum Ausschalten). Vergangene Zeitpunkte bei ausgeschaltetem Modus werden minütlich gelöscht, künftige bleiben stehen. War der Urlaub nach einem Neustart noch an und die Rückkehr längst vorbei, wird er beendet.
+
 ## Homeoffice (optional, ab 0.5.0)
 
 Tagsüber zu Hause, aber der Zeitplan ist „aus": ohne Homeoffice heizt die Zone ECO
