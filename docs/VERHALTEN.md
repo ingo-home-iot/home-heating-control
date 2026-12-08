@@ -19,7 +19,7 @@ Verhalten zuerst hier, dann im Code und in den Tests.
 | Schalter | Bedeutung |
 |---|---|
 | Heizung aktiv (Wintermodus) | Aus: es wird nicht geheizt (Ausnahmen: Eco, Party). |
-| Party | Heizt auch ohne Wintermodus, Zeitplan wird ignoriert (Komfort, wenn jemand zu Hause ist). Endet nach der eingestellten **Party-Dauer** von selbst; Zieltemperatur siehe **Party-Temperatur**. |
+| Party | Heizt auch ohne Wintermodus, Zeitplan wird ignoriert (Komfort, wenn jemand zu Hause ist). Endet nach der eingestellten **Party – Dauer** von selbst; Zieltemperatur siehe **Party – Temperatur**. |
 | Komfort dauerhaft | Zeitplan wird ignoriert, Komfort, wenn jemand zu Hause ist. Schaltet die Heizung nicht selbst ein. |
 | ECO dauerhaft (global) | Alle Zonen: Eco-Temperatur, es wird geheizt, Zeitplan und Anwesenheit greifen nicht ein. |
 
@@ -29,13 +29,13 @@ Je Zone gibt es zusätzlich einen eigenen **ECO**-Schalter mit derselben Wirkung
 
 ## Party: Dauer und Temperatur
 
-- **Party-Dauer** (Regler am Hauptgerät, Stunden, Standard 4, Schritt 0,5, **0 = endet nicht
+- **Party – Dauer** (Regler am Hauptgerät, Stunden, Standard 4, Schritt 0,5, **0 = endet nicht
   von selbst**). Beim Einschalten der Party wird das Ende berechnet und als Attribut
   `ends_at` am Party-Schalter angezeigt. Nach Ablauf schaltet sich die Party selbst aus.
   Eine Änderung der Dauer wirkt erst ab dem nächsten Start. Von Hand ausschalten beendet
   die Party sofort. Nach einem Neustart von HA läuft eine Party bis zu ihrem Ende weiter,
   eine abgelaufene bleibt aus.
-- **Party-Temperatur** (Regler am Hauptgerät, ganze °C, **0 = Komforttemperatur der Zone**,
+- **Party – Temperatur** (Regler am Hauptgerät, ganze °C, **0 = Komforttemperatur der Zone**,
   Standard 0). Ist sie größer als 0, heizen alle Zonen während der Party auf diesen Wert
   (Grund `party`). Sie gilt nur dort, wo sonst Komfort gelten würde: nicht bei ECO, nicht bei
   offenem Fenster, nicht in ausgeschalteten Zonen, nicht ohne Person zu Hause.
@@ -156,7 +156,7 @@ Neustart am selben Tag. Damit lässt sich beurteilen, was ECO-Absenkung oder Vor
 
 ## Urlaub mit Rückkehr-Datum (ab 0.2.0)
 
-Der Schalter **Urlaub** und das Feld **Rückkehr** (Datum und Uhrzeit) stehen am Hauptgerät.
+Der Schalter **Urlaub** und das Feld **Urlaub – Rückkehr** (Datum und Uhrzeit) stehen am Hauptgerät.
 Bei Urlaub gilt „niemand zu Hause": ECO (bzw. Frostschutz, wenn „bei Abwesenheit mit ECO
 weiterheizen" aus ist), egal was die Personen melden. Ab „Vorlauf vor Rückkehr" Stunden
 (Standard 6) **vor** dem Rückkehr-Zeitpunkt gilt „jemand kommt heim": die Zonen heizen wieder
@@ -170,10 +170,10 @@ einen Neustart.
 
 Tagsüber zu Hause, aber der Zeitplan ist „aus": ohne Homeoffice heizt die Zone ECO
 (`schedule_off_eco`). Am Hauptgerät gibt es den Schalter **Homeoffice** und das Feld
-**Homeoffice bis** (Datum und Uhrzeit; leer = bis zum Ausschalten).
+**Homeoffice – Ende (Datum)** (Datum und Uhrzeit; leer = bis zum Ausschalten).
 
 Eingänge: Schalter, „bis" und zwei Uhrzeiten. Die Uhrzeiten sind ab 0.6.0 Zeit-Entitäten am
-Hauptgerät (**Homeoffice von** und **Homeoffice bis (Uhrzeit)**), merken sich ihren Wert
+Hauptgerät (**Homeoffice – Beginn (Uhrzeit)** und **Homeoffice – Ende (Uhrzeit)**), merken sich ihren Wert
 über Neustarts und starten mit den Werten aus den allgemeinen Einstellungen
 (`homeoffice_start`, Standard 07:00, und `homeoffice_end`, Standard 15:00). Die
 Einstellungen sind nur der Startwert; danach zählt die Entität. Das Ende muss nach dem

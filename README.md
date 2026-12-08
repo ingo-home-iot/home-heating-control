@@ -18,7 +18,7 @@ Grundlage ist eine **Basis-Solltemperatur**, die du selbst liefern kannst, z. B.
 - **Schalter:** Heizung aktiv, Party (mit Dauer und Zieltemperatur), Komfort dauerhaft, ECO dauerhaft
   (die beiden schließen sich aus), je Zone Heizung und ECO
 - **Regler:** Korrektur der Solltemperatur, Mindesttemperatur ausgeschalteter Zonen bei Frost,
-  Party-Dauer, Party-Temperatur, je Zone ECO-Absenkung
+  Party – Dauer, Party – Temperatur, je Zone ECO-Absenkung
 - Befehle an die Thermostate nur bei echter Abweichung, jeder Befehl steht im Protokoll
 - Je Zone ein Sensor „Entscheidung“ mit Grund und Temperaturen
 
@@ -66,11 +66,11 @@ Der Sensor **Heizzeit heute** zeigt je Zone, wie viele Stunden die Thermostate h
 
 ### Urlaub mit Rückkehr-Datum (ab 0.2.0)
 
-Am Hauptgerät gibt es den Schalter **Urlaub** und das Feld **Rückkehr**. Im Urlaub wird nur noch auf ECO-Temperatur (oder Frostschutz) geheizt, auch wenn ein Handy zu Hause liegt. Ein paar Stunden vor der Rückkehr (Einstellung „Urlaub: Vorlauf vor Rückkehr", Standard 6 h) heizt die Steuerung wieder nach Zeitplan, damit es bei der Ankunft warm ist. Drei Stunden nach dem Rückkehr-Zeitpunkt endet der Urlaub von selbst. Ohne Rückkehr-Zeitpunkt dauert er, bis du ihn ausschaltest.
+Am Hauptgerät gibt es den Schalter **Urlaub** und das Feld **Urlaub – Rückkehr**. Im Urlaub wird nur noch auf ECO-Temperatur (oder Frostschutz) geheizt, auch wenn ein Handy zu Hause liegt. Ein paar Stunden vor der Rückkehr (Einstellung „Urlaub: Vorlauf vor Rückkehr", Standard 6 h) heizt die Steuerung wieder nach Zeitplan, damit es bei der Ankunft warm ist. Drei Stunden nach dem Rückkehr-Zeitpunkt endet der Urlaub von selbst. Ohne Rückkehr-Zeitpunkt dauert er, bis du ihn ausschaltest.
 
 ### Homeoffice (optional, ab 0.5.0)
 
-Ist tagsüber jemand zu Hause (Homeoffice, Urlaub zu Hause), der Zeitplan aber „aus“, bleibt es auf ECO kühl. Am Hauptgerät gibt es dafür den Schalter **Homeoffice** und das Feld **Homeoffice bis**. Solange der Schalter an ist, gilt montags bis freitags im eingestellten Zeitfenster (Standard 07:00 bis 15:00, direkt änderbar über die Zeitfelder **Homeoffice von** und **Homeoffice bis (Uhrzeit)** am Hauptgerät, ab 0.6.0; die Einstellungen „Homeoffice: von" und „Homeoffice: bis" sind nur der Startwert, danach gelten die Zeitfelder; das Ende muss nach dem Beginn liegen) der Zeitplan als „an": es wird auf die normale Komforttemperatur geheizt, sofern jemand zu Hause ist. Am Wochenende und außerhalb des Fensters gilt nur der normale Zeitplan. Ist „Homeoffice bis" leer, läuft Homeoffice, bis du den Schalter ausschaltest; sonst schaltet er sich zu diesem Zeitpunkt von selbst aus. Fenster offen, Bett-Sensor, Abwesenheit und Urlaub behalten ihre Wirkung. Das Vorheizen richtet sich weiter nur nach dem normalen Zeitplan. Der Entscheidungssensor zeigt im Attribut `homeoffice`, ob das Zeitfenster gerade gilt.
+Ist tagsüber jemand zu Hause (Homeoffice, Urlaub zu Hause), der Zeitplan aber „aus“, bleibt es auf ECO kühl. Am Hauptgerät gibt es dafür den Schalter **Homeoffice** und das Feld **Homeoffice – Ende (Datum)**. Solange der Schalter an ist, gilt montags bis freitags im eingestellten Zeitfenster (Standard 07:00 bis 15:00, direkt änderbar über die Zeitfelder **Homeoffice – Beginn (Uhrzeit)** und **Homeoffice – Ende (Uhrzeit)** am Hauptgerät, ab 0.6.0; die Einstellungen „Homeoffice: von" und „Homeoffice: bis" sind nur der Startwert, danach gelten die Zeitfelder; das Ende muss nach dem Beginn liegen) der Zeitplan als „an": es wird auf die normale Komforttemperatur geheizt, sofern jemand zu Hause ist. Am Wochenende und außerhalb des Fensters gilt nur der normale Zeitplan. Ist „Homeoffice – Ende (Datum)" leer, läuft Homeoffice, bis du den Schalter ausschaltest; sonst schaltet er sich zu diesem Zeitpunkt von selbst aus. Fenster offen, Bett-Sensor, Abwesenheit und Urlaub behalten ihre Wirkung. Das Vorheizen richtet sich weiter nur nach dem normalen Zeitplan. Der Entscheidungssensor zeigt im Attribut `homeoffice`, ob das Zeitfenster gerade gilt.
 
 ### Handverstellung am Thermostat (optional, ab 0.2.0)
 

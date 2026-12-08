@@ -797,7 +797,7 @@ async def test_vacation_entities_set_controller(hass: HomeAssistant) -> None:
         "datetime",
         "set_value",
         {
-            "entity_id": "datetime.home_heating_control_return",
+            "entity_id": "datetime.home_heating_control_vacation_return",
             "datetime": "2099-01-01 12:00:00",
         },
         blocking=True,
@@ -1344,7 +1344,7 @@ async def test_homeoffice_entities_set_controller(hass: HomeAssistant, freezer) 
         "datetime",
         "set_value",
         {
-            "entity_id": "datetime.home_heating_control_home_office_until",
+            "entity_id": "datetime.home_heating_control_home_office_end_date",
             "datetime": "2099-01-01 12:00:00",
         },
         blocking=True,
@@ -1365,11 +1365,11 @@ async def test_homeoffice_window_entities_default_from_config(
     """Die Zeit-Entitäten starten mit dem Fenster aus den Einstellungen."""
     await _homeoffice_world(hass, freezer, "2026-11-30T09:00:00")
     assert (
-        hass.states.get("time.home_heating_control_home_office_from").state
+        hass.states.get("time.home_heating_control_home_office_start_time").state
         == "07:00:00"
     )
     assert (
-        hass.states.get("time.home_heating_control_home_office_until_time").state
+        hass.states.get("time.home_heating_control_home_office_end_time").state
         == "15:00:00"
     )
 
@@ -1386,7 +1386,7 @@ async def test_homeoffice_window_changed_by_entity(
         "time",
         "set_value",
         {
-            "entity_id": "time.home_heating_control_home_office_until_time",
+            "entity_id": "time.home_heating_control_home_office_end_time",
             "time": "17:00:00",
         },
         blocking=True,
@@ -1407,13 +1407,13 @@ async def test_homeoffice_window_rejects_end_before_start(
             "time",
             "set_value",
             {
-                "entity_id": "time.home_heating_control_home_office_until_time",
+                "entity_id": "time.home_heating_control_home_office_end_time",
                 "time": "06:00:00",
             },
             blocking=True,
         )
     assert (
-        hass.states.get("time.home_heating_control_home_office_until_time").state
+        hass.states.get("time.home_heating_control_home_office_end_time").state
         == "15:00:00"
     )
 

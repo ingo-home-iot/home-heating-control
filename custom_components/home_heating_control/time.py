@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import time
 
 from homeassistant.components.time import TimeEntity
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
@@ -31,6 +32,8 @@ async def async_setup_entry(
 
 class HomeofficeTime(HeatingEntity, TimeEntity, RestoreEntity):
     """Beginn oder Ende des Homeoffice-Zeitfensters. Startwert kommt aus den Einstellungen."""
+
+    _attr_entity_category = EntityCategory.CONFIG
 
     def __init__(self, controller: HeatingController, kind: str) -> None:
         super().__init__(controller)
