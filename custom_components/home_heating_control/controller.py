@@ -765,7 +765,14 @@ class HeatingController:
 
     @callback
     def set_vacation(self, value: bool, *, update: bool = True) -> None:
-        """Urlaub ein- oder ausschalten."""
+        """Urlaub ein- oder ausschalten. Eine schon vergangene Rückkehr wird beim Einschalten verworfen."""
+        if (
+            value
+            and self.vacation_return is not None
+            and dt_util.utcnow() >= self.vacation_return
+        ):
+            _LOGGER.info("Rückkehr-Zeitpunkt lag in der Vergangenheit, wird verworfen")
+            self.vacation_return = None
         self.vacation = value
         self._schedule_vacation()
         if update:
@@ -806,6 +813,7 @@ class HeatingController:
             self._vacation_unsub = None
             if self.vacation_phase() == "over":
                 self.vacation = False
+                self.vacation_return = None
                 _LOGGER.info("Urlaub beendet")
             else:
                 self._schedule_vacation()
@@ -835,14 +843,42 @@ class HeatingController:
         until = self.homeoffice_until
         if self.homeoffice and until is not None and dt_util.utcnow() >= until:
             self.homeoffice = False
+            self.homeoffice_until = None
             _LOGGER.info("Homeoffice beendet")
             return True
         return False
 
     @callback
+    def _clear_stale_dates(self) -> bool:
+        """Vergangene Rückkehr/Ende-Zeitpunkte löschen, solange der jeweilige Modus aus ist."""
+        now = dt_util.utcnow()
+        cleared = False
+        if self.vacation and self.vacation_phase(now) == "over":
+            # z. B. nach einem Neustart: Urlaub war an, die Rückkehr ist inzwischen lange vorbei
+            self.vacation = False
+            self.vacation_return = None
+            cleared = True
+        if (
+            not self.vacation
+            and self.vacation_return is not None
+            and now >= self.vacation_return
+        ):
+            self.vacation_return = None
+            cleared = True
+        if (
+            not self.homeoffice
+            and self.homeoffice_until is not None
+            and now >= self.homeoffice_until
+        ):
+            self.homeoffice_until = None
+            cleared = True
+        return cleared
+
+    @callback
     def _check_homeoffice(self) -> None:
         """Minütlich: Ende erreicht oder Zeitfenster begonnen/beendet? Dann neu rechnen."""
         ended = self._end_homeoffice_if_over()
+        ended = self._clear_stale_dates() or ended
         window = self.homeoffice_window()
         if ended or window != self._homeoffice_window:
             self._homeoffice_window = window

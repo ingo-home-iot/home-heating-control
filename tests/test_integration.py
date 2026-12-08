@@ -1422,3 +1422,90 @@ async def test_decision_sensor_lists_thermostats(hass: HomeAssistant) -> None:
     sensor = hass.states.get("sensor.bad_decision")
     assert sensor is not None
     assert sensor.attributes["thermostats"] == [TRV]
+
+
+async def test_vacation_stale_return_is_dropped_on_turn_on(hass: HomeAssistant) -> None:
+    """Eine vergangene Rückkehr beendet den Urlaub nicht sofort, sondern wird verworfen."""
+    from homeassistant.util import dt as dt_util
+
+    entry, _ = await _vacation_world(hass, lead=6)
+    entry.runtime_data.set_vacation_return(dt_util.utcnow() - timedelta(hours=11))
+    entry.runtime_data.set_vacation(True)
+    await hass.async_block_till_done()
+    assert entry.runtime_data.vacation is True
+    assert entry.runtime_data.vacation_return is None
+    assert _decision(hass).attributes["vacation"] == "away"
+
+
+async def test_vacation_return_is_cleared_when_vacation_ends(
+    hass: HomeAssistant, freezer
+) -> None:
+    """Endet der Urlaub durch Zeitablauf, ist das Rückkehr-Feld wieder leer."""
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed
+
+    entry, _ = await _vacation_world(hass, lead=1)
+    entry.runtime_data.set_vacation_return(dt_util.utcnow() + timedelta(hours=2))
+    entry.runtime_data.set_vacation(True)
+    await hass.async_block_till_done()
+    for _ in range(3):
+        freezer.tick(timedelta(hours=2))
+        async_fire_time_changed(hass, dt_util.utcnow())
+        await hass.async_block_till_done()
+    assert entry.runtime_data.vacation is False
+    assert entry.runtime_data.vacation_return is None
+    field = hass.states.get("datetime.home_heating_control_vacation_return")
+    assert field is not None
+    assert field.state == "unknown"
+
+
+async def test_homeoffice_until_is_cleared_when_homeoffice_ends(
+    hass: HomeAssistant, freezer
+) -> None:
+    """Endet Homeoffice durch Zeitablauf, ist das Ende-Datum wieder leer."""
+    from homeassistant.util import dt as dt_util
+
+    entry, _ = await _homeoffice_world(hass, freezer, "2026-11-30T09:00:00")
+    entry.runtime_data.set_homeoffice_until(dt_util.utcnow() + timedelta(minutes=5))
+    entry.runtime_data.set_homeoffice(True)
+    await hass.async_block_till_done()
+    await _tick(hass, freezer, 6)
+    assert entry.runtime_data.homeoffice is False
+    assert entry.runtime_data.homeoffice_until is None
+    field = hass.states.get("datetime.home_heating_control_home_office_end_date")
+    assert field is not None
+    assert field.state == "unknown"
+
+
+async def test_stale_dates_are_cleared_while_modes_are_off(
+    hass: HomeAssistant, freezer
+) -> None:
+    """Vergangene Daten bei ausgeschaltetem Modus werden minütlich aufgeräumt, künftige bleiben."""
+    from homeassistant.util import dt as dt_util
+
+    entry, _ = await _homeoffice_world(hass, freezer, "2026-11-30T09:00:00")
+    ctrl = entry.runtime_data
+    ctrl.set_homeoffice_until(dt_util.utcnow() - timedelta(days=4))
+    ctrl.set_vacation_return(dt_util.utcnow() - timedelta(hours=11))
+    await _tick(hass, freezer, 2)
+    assert ctrl.homeoffice_until is None
+    assert ctrl.vacation_return is None
+    future = dt_util.utcnow() + timedelta(days=2)
+    ctrl.set_vacation_return(future)
+    await _tick(hass, freezer, 2)
+    assert ctrl.vacation_return == dt_util.as_utc(future)
+
+
+async def test_vacation_left_on_past_return_is_ended(
+    hass: HomeAssistant, freezer
+) -> None:
+    """Urlaub war an, Rückkehr ist längst vorbei (z. B. nach Neustart): wird beendet."""
+    from homeassistant.util import dt as dt_util
+
+    entry, _ = await _homeoffice_world(hass, freezer, "2026-11-30T09:00:00")
+    ctrl = entry.runtime_data
+    ctrl.vacation = True
+    ctrl.vacation_return = dt_util.utcnow() - timedelta(days=1)
+    await _tick(hass, freezer, 2)
+    assert ctrl.vacation is False
+    assert ctrl.vacation_return is None
