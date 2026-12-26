@@ -832,6 +832,9 @@ async def _tick(hass: HomeAssistant, freezer, minutes: int) -> None:
 async def test_heating_time_counts_only_while_heating(
     hass: HomeAssistant, freezer
 ) -> None:
+    # Feste Uhrzeit mittags, sonst überschreitet der Test je nach Laufzeit
+    # Mitternacht (Tageswechsel setzt die Heizzeit zurück).
+    freezer.move_to("2026-01-15 20:00:00+00:00")
     await setup(hass)
     hass.states.async_set(TRV, "heat", {"temperature": 20, "hvac_action": "heating"})
     await _tick(hass, freezer, 30)
