@@ -170,6 +170,17 @@ async def test_correction_is_added_to_base(hass: HomeAssistant) -> None:
     assert sensor.attributes["comfort_temperature"] == 18
 
 
+async def test_correction_accepts_half_steps(hass: HomeAssistant) -> None:
+    """Korrektur lässt sich in 0,5-Schritten setzen (Schrittweite 0,5)."""
+    await setup(hass)
+    entity = "number.home_heating_control_target_temperature_correction"
+    assert hass.states.get(entity).attributes["step"] == 0.5
+    await hass.services.async_call(
+        "number", "set_value", {"entity_id": entity, "value": 0.5}, blocking=True
+    )
+    assert float(hass.states.get(entity).state) == 0.5
+
+
 async def test_zone_switch_turns_zone_off_and_back_on(hass: HomeAssistant) -> None:
     """Zonen-Schalter aus: Thermostat off. An: wieder heat mit Zieltemperatur."""
     entry, modes, _ = await setup(hass, target=18)
