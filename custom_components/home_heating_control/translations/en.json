@@ -30,7 +30,7 @@
           "homeoffice_end": "Home office: until"
         },
         "data_description": {
-          "base_temp_entity": "Sensor or number with the target room temperature, e.g. from a heating curve. Room offsets are added to it.",
+          "base_temp_entity": "Sensor or number with the target room temperature, e.g. from a heating curve. Room offsets are added to it. For your own calculation (template), first create a Template helper under Settings → Devices & services → Helpers and select it here.",
           "outdoor_temp_entity": "Only used for frost protection.",
           "schedule_entity": "While the schedule is on, the comfort temperature applies (if someone is home).",
           "person_entities": "If none of them is home, only ECO heating applies.",
@@ -83,7 +83,7 @@
           "homeoffice_end": "Home office: until"
         },
         "data_description": {
-          "base_temp_entity": "Sensor or number with the target room temperature, e.g. from a heating curve. Room offsets are added to it.",
+          "base_temp_entity": "Sensor or number with the target room temperature, e.g. from a heating curve. Room offsets are added to it. For your own calculation (template), first create a Template helper under Settings → Devices & services → Helpers and select it here.",
           "outdoor_temp_entity": "Only used for frost protection.",
           "schedule_entity": "While the schedule is on, the comfort temperature applies (if someone is home).",
           "person_entities": "If none of them is home, only ECO heating applies.",

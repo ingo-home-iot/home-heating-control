@@ -30,7 +30,7 @@
           "homeoffice_end": "Homeoffice: bis"
         },
         "data_description": {
-          "base_temp_entity": "Sensor oder Zahl mit der Ziel-Raumtemperatur, z. B. aus der Heizkurve. Raum-Abweichungen werden darauf gerechnet.",
+          "base_temp_entity": "Sensor oder Zahl mit der Ziel-Raumtemperatur, z. B. aus der Heizkurve. Raum-Abweichungen werden darauf gerechnet. Für eigene Berechnungen (Template) vorher unter Einstellungen → Geräte & Dienste → Helfer einen Template-Helfer anlegen und hier auswählen.",
           "outdoor_temp_entity": "Wird nur für den Frostschutz gebraucht.",
           "schedule_entity": "Während der Zeitplan an ist, gilt die Komforttemperatur (wenn jemand zu Hause ist).",
           "person_entities": "Ist keine der Personen zu Hause, wird nur ECO geheizt.",
@@ -83,7 +83,7 @@
           "homeoffice_end": "Homeoffice: bis"
         },
         "data_description": {
-          "base_temp_entity": "Sensor oder Zahl mit der Ziel-Raumtemperatur, z. B. aus der Heizkurve. Raum-Abweichungen werden darauf gerechnet.",
+          "base_temp_entity": "Sensor oder Zahl mit der Ziel-Raumtemperatur, z. B. aus der Heizkurve. Raum-Abweichungen werden darauf gerechnet. Für eigene Berechnungen (Template) vorher unter Einstellungen → Geräte & Dienste → Helfer einen Template-Helfer anlegen und hier auswählen.",
           "outdoor_temp_entity": "Wird nur für den Frostschutz gebraucht.",
           "schedule_entity": "Während der Zeitplan an ist, gilt die Komforttemperatur (wenn jemand zu Hause ist).",
           "person_entities": "Ist keine der Personen zu Hause, wird nur ECO geheizt.",
